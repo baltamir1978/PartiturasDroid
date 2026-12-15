@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_search">Search</string>
+    <string name="tab_listen">Listen</string>
+    <string name="tab_library">Library</string>
+
+    <string name="search_hint">Work, composer or opus</string>
+    <string name="search">Search</string>
+    <string name="clear">Clear text</string>
+    <string name="piano_only">Piano only</string>
+    <string name="search_help_title">Free classical sheet music</string>
+    <string name="search_help">Searches IMSLP (almost all public-domain classical music, as PDF) and Mutopia (newly engraved scores, with PDF and MIDI) at once. Try “Chopin nocturne op 9”, “Satie gymnopédie” or “BWV 846”. Film scores are copyrighted: for those there are links to MuseScore and Musicnotes.</string>
+    <string name="recognized">Recognized</string>
+    <string name="copyrighted_hint">This looks like copyrighted music (film score, pop…): its sheet music will be on MuseScore or in a store, not on IMSLP.</string>
+    <string name="imslp_sub">Public domain, PDFs of historical editions</string>
+    <string name="mutopia_sub">Free, engraved with LilyPond, with MIDI</string>
+    <string name="nothing_found">Nothing found for this search.</string>
+    <string name="source_failed">Could not reach it. Are you online?</string>
+    <string name="more_results">More results</string>
+    <string name="open_score">Open score</string>
+    <string name="several_files">Several files (web)</string>
+    <string name="with_midi">with MIDI</string>
+    <string name="elsewhere">Copyrighted</string>
+    <string name="elsewhere_sub">Film scores and current music: arrangements on other sites (open in the browser)</string>
+
+    <string name="listen_title">What\'s playing?</string>
+    <string name="listen_hint">Hold the phone near the recording and tap Listen: once recognized, its sheet music is searched.</string>
+    <string name="listen">Listen</string>
+    <string name="listening">Listening…</string>
+    <string name="listening_hint">A few seconds of music are enough.</string>
+    <string name="still_listening">Not recognized yet. Move the phone closer to the music.</string>
+    <string name="not_recognized">Can\'t recognize it</string>
+    <string name="not_recognized_hint">Shazam recognizes recordings, not live playing.</string>
+    <string name="or_search">You can also type its name in Search.</string>
+    <string name="stop">Stop</string>
+    <string name="no_mic">No microphone</string>
+    <string name="mic_needed">Recognizing what\'s playing needs microphone permission. It only listens while you are on this screen, and no audio is sent: only a fingerprint.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="retry">Retry</string>
+
+    <string name="back">Back</string>
+    <string name="open_in_imslp">Open in IMSLP</string>
+    <string name="no_connection">Offline</string>
+    <string name="imslp_failed">Could not load the work from IMSLP.</string>
+    <string name="original_only">Original only</string>
+    <string name="no_pdfs">This work has no PDFs on IMSLP (or none for piano).</string>
+    <string name="complete">Complete</string>
+    <string name="instrumentation">Instrumentation</string>
+    <string name="composed">Composed</string>
+    <string name="style">Style</string>
+    <string name="typeset">Typeset</string>
+    <string name="scan">Scan</string>
+
+    <string name="downloading">Downloading</string>
+    <string name="download_failed">Could not download the score.</string>
+    <string name="imslp_check">IMSLP</string>
+    <string name="imslp_check_hint">IMSLP asks you to prove you are human (or accept its disclaimer) before giving the PDF. Do it here once: the download continues by itself and later ones won\'t ask again.</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="more">More</string>
+    <string name="open_with">Open with another app</string>
+    <string name="open_source">Open in %1$s</string>
+    <string name="play_midi">Play MIDI</string>
+    <string name="pause_midi">Pause MIDI</string>
+    <string name="page_n">Page %1$d of %2$d</string>
+    <string name="cant_open">Can\'t open it</string>
+    <string name="cant_open_hint">The PDF is damaged or unreadable. Delete it from the library and download it again.</string>
+
+    <string name="library_empty">Empty library</string>
+    <string name="library_empty_hint">Scores you open are kept here to read offline.</string>
+    <string name="favorites">Favorites</string>
+    <string name="mark_favorite">Mark as favorite</string>
+    <string name="unmark_favorite">Remove from favorites</string>
+    <string name="delete">Delete</string>
+    <string name="delete_confirm">Delete this score from the phone?</string>
+
+    <string name="about">About</string>
+    <string name="about_text">Partituras finds free classical sheet music on IMSLP and Mutopia, recognizes the work that is playing with Shazam to find its score, and keeps the ones you open to read offline.</string>
+    <string name="sources">Sources</string>
+    <string name="music_recognition">Recognition</string>
+    <string name="sources_note">Scores are public domain or under free licenses (each one states its own). What is public domain depends on the country: IMSLP warns about it.</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_text">No accounts, no analytics. Searches go to IMSLP and Mutopia; to recognize music, a fingerprint of the sound is sent to Shazam, never the audio.</string>
+    <string name="version">Version</string>
+</resources>

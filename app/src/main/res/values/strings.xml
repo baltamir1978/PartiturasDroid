@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Partituras</string>
+
+    <string name="tab_search">Buscar</string>
+    <string name="tab_listen">Escuchar</string>
+    <string name="tab_library">Biblioteca</string>
+
+    <string name="search_hint">Obra, compositor u opus</string>
+    <string name="search">Buscar</string>
+    <string name="clear">Borrar el texto</string>
+    <string name="piano_only">Sólo piano</string>
+    <string name="search_help_title">Partituras libres de clásica</string>
+    <string name="search_help">Busca a la vez en IMSLP (casi toda la música clásica de dominio público, en PDF) y en Mutopia (partituras grabadas de nuevo, con PDF y MIDI). Prueba con «Chopin nocturne op 9», «Satie gymnopédie» o «BWV 846». Las bandas sonoras tienen derechos: para ellas hay enlaces a MuseScore y Musicnotes.</string>
+    <string name="recognized">Reconocido</string>
+    <string name="copyrighted_hint">Parece música con derechos de autor (banda sonora, pop…): su partitura estará en MuseScore o en una tienda, no en IMSLP.</string>
+    <string name="imslp_sub">Dominio público, PDF de ediciones antiguas</string>
+    <string name="mutopia_sub">Libres, grabadas con LilyPond, con MIDI</string>
+    <string name="nothing_found">No hay nada con esa búsqueda.</string>
+    <string name="source_failed">No se ha podido consultar. ¿Hay conexión?</string>
+    <string name="more_results">Más resultados</string>
+    <string name="open_score">Abrir partitura</string>
+    <string name="several_files">Varios ficheros (web)</string>
+    <string name="with_midi">con MIDI</string>
+    <string name="elsewhere">Con derechos de autor</string>
+    <string name="elsewhere_sub">Bandas sonoras y música actual: arreglos en otras webs (se abren en el navegador)</string>
+
+    <string name="listen_title">¿Qué está sonando?</string>
+    <string name="listen_hint">Pon la grabación cerca del móvil y toca Escuchar: si se reconoce, se busca su partitura.</string>
+    <string name="listen">Escuchar</string>
+    <string name="listening">Escuchando…</string>
+    <string name="listening_hint">Unos segundos de música bastan.</string>
+    <string name="still_listening">Todavía no la reconozco. Acerca el móvil a la música.</string>
+    <string name="not_recognized">No la reconozco</string>
+    <string name="not_recognized_hint">Shazam reconoce grabaciones, no la música tocada en directo.</string>
+    <string name="or_search">También puedes escribir su nombre en Buscar.</string>
+    <string name="stop">Parar</string>
+    <string name="no_mic">Sin micrófono</string>
+    <string name="mic_needed">Para reconocer lo que suena hace falta el permiso del micrófono. Sólo se escucha mientras estás en esta pantalla, y no se manda audio: sólo una huella.</string>
+    <string name="open_settings">Abrir Ajustes</string>
+    <string name="retry">Reintentar</string>
+
+    <string name="back">Atrás</string>
+    <string name="open_in_imslp">Ver en IMSLP</string>
+    <string name="no_connection">Sin conexión</string>
+    <string name="imslp_failed">No se ha podido cargar la obra de IMSLP.</string>
+    <string name="original_only">Sólo la original</string>
+    <string name="no_pdfs">Esta obra no tiene PDF en IMSLP (o no para piano).</string>
+    <string name="complete">Completa</string>
+    <string name="instrumentation">Instrumentos</string>
+    <string name="composed">Compuesta</string>
+    <string name="style">Estilo</string>
+    <string name="typeset">Grabada</string>
+    <string name="scan">Escaneada</string>
+
+    <string name="downloading">Descargando</string>
+    <string name="download_failed">No se ha podido descargar la partitura.</string>
+    <string name="imslp_check">IMSLP</string>
+    <string name="imslp_check_hint">IMSLP pide comprobar que eres una persona (o aceptar su aviso legal) antes de dar el PDF. Hazlo aquí una vez: la descarga sigue sola y las siguientes ya no lo piden.</string>
+    <string name="cancel">Cancelar</string>
+
+    <string name="zoom_in">Ampliar</string>
+    <string name="zoom_out">Reducir</string>
+    <string name="more">Más</string>
+    <string name="open_with">Abrir con otra app</string>
+    <string name="open_source">Ver en %1$s</string>
+    <string name="play_midi">Escuchar el MIDI</string>
+    <string name="pause_midi">Pausar el MIDI</string>
+    <string name="page_n">Página %1$d de %2$d</string>
+    <string name="cant_open">No se puede abrir</string>
+    <string name="cant_open_hint">El PDF está dañado o no se puede leer. Bórralo de la biblioteca y vuelve a bajarlo.</string>
+
+    <string name="library_empty">Biblioteca vacía</string>
+    <string name="library_empty_hint">Las partituras que abras se guardan aquí para leerlas sin conexión.</string>
+    <string name="favorites">Favoritas</string>
+    <string name="mark_favorite">Marcar como favorita</string>
+    <string name="unmark_favorite">Quitar de favoritas</string>
+    <string name="delete">Borrar</string>
+    <string name="delete_confirm">¿Borrar esta partitura del móvil?</string>
+
+    <string name="about">Acerca de</string>
+    <string name="about_text">Partituras busca partituras libres de música clásica en IMSLP y Mutopia, reconoce con Shazam la obra que suena para buscar la suya y guarda las que abres para leerlas sin conexión.</string>
+    <string name="sources">Fuentes</string>
+    <string name="music_recognition">Reconocimiento</string>
+    <string name="sources_note">Las partituras son de dominio público o con licencias libres (cada una dice la suya). Lo que es de dominio público depende del país: IMSLP lo avisa.</string>
+    <string name="privacy">Privacidad</string>
+    <string name="privacy_text">Sin cuentas ni analítica. Las búsquedas van a IMSLP y Mutopia; para reconocer se manda a Shazam una huella del sonido, nunca el audio.</string>
+    <string name="version">Versión</string>
+</resources>
