@@ -11,7 +11,29 @@ No hay app de iOS de la que partir: esta es la especificación.
 
 ## Estado (15-dic-2026)
 
-**0.1 (15-dic-2026): primera versión.** Compila, pasan las pruebas y el lint, y la release abre
+**0.2 (15-dic-2026): escribir notas, modo atril, recientes y 6 idiomas.** Bruno pidió «sigue
+avanzando todo lo que puedas».
+- **Escribir notas** (segundo modo de Escuchar): YIN (`core/Pitch.kt`) sobre ventanas de 2048
+  muestras a 16 kHz cada 512 (`data/Dictation.kt`, fuente `UNPROCESSED` si existe), `NoteTracker`
+  (una nota nace tras 3 lecturas iguales), cuantización a semicorcheas con el tempo elegido
+  (`core/Melody.kt`, posiciones contadas desde el principio para que el redondeo no se acumule),
+  pentagrama doble dibujado a mano en un `Canvas` (sin claves: Android 12 no trae la fuente de
+  símbolos musicales) y exportación a ABC (L:1/16, 4/4, ligaduras en las barras) y MIDI formato 0.
+  Una voz sola: lo dice la pantalla. Probado con tonos sintéticos (pruebas); **sin probar con un
+  instrumento de verdad**.
+- **Modo atril** en el visor: `HorizontalPager`, tercios de la pantalla para pasar/volver/esconder la
+  barra, pellizcar para ampliar (`transformable` con `canPan` sólo ampliado, para no pelearse con el
+  deslizamiento del pager), doble toque para volver. Se recuerda la elección (`atril`).
+- **Búsquedas recientes** (8, en las preferencias) y **fr, de, it, pt** (`values-*/strings.xml`).
+- **Buscador más listo**: sigue las redirecciones de IMSLP y prueba raíces de palabra (abajo). Se
+  repasó en el emulador: «fur elise», «debussy clair de lune», «satie gymnopedie», «chopin nocturne
+  op 9», «mozart sonata kv 545», «liszt liebestraum», «chopin ballade 1» salen bien; «interstellar»
+  no da nada en IMSLP/Mutopia (bien: es banda sonora). «bach prelude c major» saca primero Do♯ mayor.
+- Probado en el emulador: escribir notas arranca y para (el emulador no tiene micrófono), modo
+  atril (pasar página tocando, esconder la barra), búsquedas. Prueba de principio a fin de la
+  escritura con una melodía sintética (`MelodyTest.pipelineWritesTheMelody`).
+
+**0.1 (15-dic-2026): primera versión.** (Lo que sigue es lo de la 0.1.) Compila, pasan las pruebas y el lint, y la release abre
 en el emulador. **Sin probar en el móvil** (ni el micrófono ni la descarga de IMSLP con su captcha,
 que en el emulador sin pantalla no se puede resolver).
 
@@ -24,7 +46,7 @@ que en el emulador sin pantalla no se puede resolver).
 - **Visor**: `PdfRenderer` de Android, página a página, zoom por botones (hasta 3×), recuerda la
   página, pantalla encendida, abrir con otra app (`FileProvider`) y MIDI con `MediaPlayer`.
 - **Biblioteca**: lo descargado, en `files/partituras/` + `biblioteca.json`; favoritas y borrar.
-- Español e inglés. Sin cuentas ni analítica.
+- Español e inglés (desde la 0.2, seis idiomas). Sin cuentas ni analítica.
 
 ## Las fuentes (comprobado el 15-dic-2026)
 
@@ -42,8 +64,14 @@ que en el emulador sin pantalla no se puede resolver).
   catálogo como los escribe IMSLP (`Op.9`, `No.14`, `K.545`, `BWV 846`, `WoO 59`, `D.960`…),
   comodín en las palabras de 4 letras o más, fuera tonalidades y palabras vacías, y si no sale nada
   prueba más suelto (sin los `No.`, sólo catálogo y las dos palabras más largas…) y sin acentos.
-- **Se ordena por el tamaño de la página** (`srprop=size`): la de la obra de verdad pesa decenas
-  de KB; las de usuarios y las redirecciones, unos pocos bytes (fuera las de menos de 300).
+- **Se siguen las redirecciones** (desde la 0.2): sin tildes muchas veces sólo casa una
+  redirección («Fur elise» → «Für Elise, WoO 59», «Claire de Lune» → «Suite bergamasque»). Los
+  títulos de la búsqueda se piden otra vez con `redirects=1&prop=info|categories` y se queda lo que
+  resulta. **Se ordena por el tamaño** (`length`): la obra de verdad pesa decenas de KB; las de
+  usuarios, poco (fuera las de menos de 300 bytes).
+- **Raíces** (desde la 0.2): si nada casa, se prueba con las palabras de 7 letras o más cortadas a 5
+  (`gymno*`), sólo con dos palabras o más («inter» de «interstellar» casaba con cualquier cosa).
+  Mutopia busca por trozos de palabra: se le manda lo escrito y luego las raíces.
 - `generator=search` devuelve vacío en IMSLP: se busca con `list=search` y luego, para «Sólo
   piano», se pregunta por las categorías `For piano` / `For piano (arr)` con `clcategories`.
 - **Los PDF tienen delante una comprobación anti-robots** (captcha de MTCaptcha, «IMSLP - Bot
@@ -75,5 +103,5 @@ que en el emulador sin pantalla no se puede resolver).
   (cromagrama + DTW). Shazam da el segundo, no el compás.
 - **Transcribir lo que suena** con Basic Pitch (Spotify, Apache 2.0, modelo pequeño) para lo que no
   se encuentre: un borrador, bueno con piano solo y malo con una banda.
-- **Detectar notas como un afinador**: eso es detección de tono monofónica (YIN/MPM), sirve para
-  una melodía a una voz (flauta, voz, una mano), no para acordes ni piano a dos manos.
+- ~~Detectar notas como un afinador~~: hecho en la 0.2 («Escribir notas»), para una voz.
+- Polifonía (piano a dos manos): Basic Pitch, arriba.

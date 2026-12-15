@@ -30,7 +30,7 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 /** IMSLP pide a los programas que se identifiquen. */
-const val USER_AGENT = "Partituras-Android/0.1 (https://github.com/baltamir1978/PartiturasDroid)"
+const val USER_AGENT = "Partituras-Android/0.2 (https://github.com/baltamir1978/PartiturasDroid)"
 
 val http: OkHttpClient = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
 private val json = Json { ignoreUnknownKeys = true }
@@ -107,38 +107,45 @@ object ImslpApi {
         return json.parseToJsonElement(get(url.toString())).obj() ?: throw IOException("IMSLP ilegible")
     }
 
-    /** Una consulta tal cual (ya preparada por `Query`), las páginas de verdad, de la más grande a la más pequeña. */
-    private fun searchOnce(q: String): List<ImslpHit> =
-        api("action" to "query", "list" to "search", "srsearch" to q, "srwhat" to "title", "srprop" to "size", "srlimit" to "50")["query"]
-            .obj()?.get("search").arr().orEmpty().mapNotNull { e ->
-                val o = e.obj() ?: return@mapNotNull null
-                val title = o["title"].str() ?: return@mapNotNull null
-                val size = (o["size"] as? JsonPrimitive)?.intOrNull ?: 0
-                ImslpHit(title, size).takeIf { size >= Imslp.MIN_PAGE_SIZE && "(" in title }
-            }
+    /** Una consulta tal cual (ya preparada por `Query`): los títulos que salen, redirecciones incluidas. */
+    private fun searchOnce(q: String): List<String> =
+        api("action" to "query", "list" to "search", "srsearch" to q, "srwhat" to "title", "srlimit" to "50")["query"]
+            .obj()?.get("search").arr().orEmpty().mapNotNull { it.obj()?.get("title").str() }
 
     /**
-     * Prueba las consultas de [candidates] en orden hasta que una da obras. Las páginas grandes
-     * son las de las obras de verdad (muchas ediciones); las pequeñas, arreglos de usuarios.
+     * Prueba las consultas de [candidates] en orden hasta que una da obras. Las redirecciones se
+     * siguen («Fur elise» → «Für Elise, WoO 59 (Beethoven…)», «Claire de Lune» → «Suite
+     * bergamasque»): sin tildes, muchas veces sólo casa la redirección. Las páginas grandes son
+     * las de las obras de verdad (muchas ediciones); las pequeñas, arreglos de usuarios.
      */
     suspend fun search(candidates: List<String>, pianoOnly: Boolean): List<ImslpHit> = withContext(Dispatchers.IO) {
         for (q in candidates) {
-            val hits = searchOnce(q).sortedByDescending { it.size }
-            if (hits.isEmpty()) continue
-            return@withContext if (pianoOnly) forPiano(hits) else hits
+            val titles = searchOnce(q)
+            if (titles.isEmpty()) continue
+            val hits = resolve(titles, pianoOnly)
+            if (hits.isNotEmpty()) return@withContext hits
         }
         emptyList()
     }
 
-    /** Las que IMSLP tiene en «For piano» (original o arreglo), preguntando de 50 en 50. */
-    private fun forPiano(hits: List<ImslpHit>): List<ImslpHit> {
-        val piano = mutableSetOf<String>()
-        hits.chunked(50).forEach { chunk ->
-            val pages = api("action" to "query", "titles" to chunk.joinToString("|") { it.page }, "prop" to "categories",
-                "clcategories" to "Category:For piano|Category:For piano (arr)", "cllimit" to "500")["query"].obj()?.get("pages").obj()
-            pages?.values?.forEach { p -> if (p.obj()?.get("categories").arr()?.isNotEmpty() == true) p.obj()?.get("title").str()?.let(piano::add) }
+    /**
+     * Sigue las redirecciones y mira tamaño y categorías de lo que queda, de 50 en 50. Con
+     * [pianoOnly], sólo lo que IMSLP tiene en «For piano» (original o arreglo).
+     */
+    private fun resolve(titles: List<String>, pianoOnly: Boolean): List<ImslpHit> {
+        val out = linkedMapOf<String, ImslpHit>()
+        titles.chunked(50).forEach { chunk ->
+            val q = api("action" to "query", "titles" to chunk.joinToString("|"), "redirects" to "1", "prop" to "info|categories",
+                "clcategories" to "Category:For piano|Category:For piano (arr)", "cllimit" to "500")["query"].obj()
+            q?.get("pages").obj()?.values?.forEach { e ->
+                val p = e.obj() ?: return@forEach
+                val title = p["title"].str() ?: return@forEach
+                val size = (p["length"] as? JsonPrimitive)?.intOrNull ?: 0
+                val piano = p["categories"].arr()?.isNotEmpty() == true
+                if (size >= Imslp.MIN_PAGE_SIZE && "(" in title && (!pianoOnly || piano)) out[title] = ImslpHit(title, size)
+            }
         }
-        return hits.filter { it.page in piano }
+        return out.values.sortedByDescending { it.size }
     }
 
     suspend fun work(page: String): ImslpWork = withContext(Dispatchers.IO) {

@@ -86,4 +86,22 @@
     <string name="privacy">Privacidad</string>
     <string name="privacy_text">Sin cuentas ni analítica. Las búsquedas van a IMSLP y Mutopia; para reconocer se manda a Shazam una huella del sonido, nunca el audio.</string>
     <string name="version">Versión</string>
+    <string name="mode_recognize">Reconocer obra</string>
+    <string name="mode_notes">Escribir notas</string>
+    <string name="dictation_hint">Toca o canta una melodía, nota a nota, y se irá escribiendo en el pentagrama.</string>
+    <string name="dictation_running">Escuchando… Toca la melodía.</string>
+    <string name="dictation_start">Empezar</string>
+    <string name="dictation_continue">Seguir</string>
+    <string name="slower">Más lento</string>
+    <string name="faster">Más rápido</string>
+    <string name="tempo_bpm">♩ = %1$d</string>
+    <string name="dictation_title">Melodía</string>
+    <string name="clear_notes">Borrar</string>
+    <string name="dictation_note">Detecta una nota a la vez, como un afinador: sirve para melodías, no para acordes. El tempo sólo cambia cómo se escriben las duraciones. Es un borrador: compártelo en ABC o MIDI para corregirlo en otra app.</string>
+    <string name="cents">%1$d centésimas</string>
+    <string name="staff_desc">Pentagrama con %1$d notas escritas</string>
+    <string name="mode_stand">Modo atril</string>
+    <string name="mode_scroll">Desplazamiento continuo</string>
+    <string name="recent">Recientes</string>
+    <string name="clear_recent">Borrar recientes</string>
 </resources>

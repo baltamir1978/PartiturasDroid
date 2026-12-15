@@ -10,6 +10,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -21,6 +24,9 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +34,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,7 +59,21 @@ import es.altamirano.partituras.data.ListenState
  * todo a buscar): se toca el micrófono. Al reconocer, se busca su partitura en la pestaña Buscar.
  */
 @Composable
-fun ListenScreen(onListen: () -> Unit, onSearch: (Song) -> Unit) {
+fun ListenScreen(onListen: () -> Unit, onDictate: () -> Unit, onSearch: (Song) -> Unit) {
+    var notes by rememberSaveable { mutableStateOf(false) }
+    val app = LocalContext.current.app
+    Column(Modifier.fillMaxSize()) {
+        // Dos maneras de escuchar: saber qué obra es, o escribir la melodía que suena.
+        SingleChoiceSegmentedButtonRow(Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp)) {
+            SegmentedButton(!notes, { notes = false; app.dictation.stop() }, SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.mode_recognize)) }
+            SegmentedButton(notes, { notes = true; app.listener.stop() }, SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.mode_notes)) }
+        }
+        Box(Modifier.weight(1f)) { if (notes) DictationView(onDictate) else Recognize(onListen, onSearch) }
+    }
+}
+
+@Composable
+private fun Recognize(onListen: () -> Unit, onSearch: (Song) -> Unit) {
     val context = LocalContext.current
     val listener = context.app.listener
     val state by listener.state.collectAsStateWithLifecycle()

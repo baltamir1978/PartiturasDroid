@@ -104,6 +104,17 @@ fun SearchScreen(open: (Overlay) -> Unit, onAbout: () -> Unit) {
                 }
             }
         }
+        if (state.recent.isNotEmpty() && (!state.searched || state.query.isBlank())) item(key = "recientes") {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.recent), Modifier.weight(1f).padding(start = 4.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = search::clearRecent) { Text(stringResource(R.string.clear_recent), fontSize = 13.sp) }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.recent.forEach { q -> AssistChip(onClick = { keyboard?.hide(); search.searchRecent(q) }, label = { Text(q) }) }
+                }
+            }
+        }
         if (!state.searched) {
             item(key = "ayuda") { Hint() }
             return@LazyColumn

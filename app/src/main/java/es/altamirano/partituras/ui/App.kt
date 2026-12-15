@@ -81,6 +81,7 @@ import es.altamirano.common.ui.READABLE_WIDTH
 import es.altamirano.common.ui.isWide
 import es.altamirano.common.ui.withBrandSelection
 import es.altamirano.partituras.R
+import es.altamirano.partituras.data.Dictation
 import es.altamirano.partituras.data.DownloadResult
 import es.altamirano.partituras.data.Downloads
 import es.altamirano.partituras.data.Library
@@ -100,6 +101,7 @@ class PartiturasApp : Application() {
     lateinit var listener: Listener; private set
     lateinit var search: Search; private set
     lateinit var fetcher: Fetcher; private set
+    lateinit var dictation: Dictation; private set
 
     override fun onCreate() {
         super.onCreate()
@@ -107,6 +109,7 @@ class PartiturasApp : Application() {
         listener = Listener(this, scope)
         search = Search(this, scope)
         fetcher = Fetcher(library, scope)
+        dictation = Dictation(this, scope)
     }
 }
 
@@ -178,7 +181,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         // No hay escucha en segundo plano: al irse la app, se para.
         lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStop(owner: LifecycleOwner) { app.listener.stop() }
+            override fun onStop(owner: LifecycleOwner) { app.listener.stop(); app.dictation.stop() }
         })
         setContent { PartiturasTheme { Root() } }
     }
@@ -215,10 +218,14 @@ private fun Root() {
         }
     }
 
+    // El mismo permiso para reconocer y para escribir notas: al darlo, se sigue con lo que se pidió.
+    var afterPermission by remember { mutableStateOf<(() -> Unit)?>(null) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) app.listener.start() else app.listener.permissionDenied()
+        if (ok) afterPermission?.invoke() else app.listener.permissionDenied()
     }
-    val listen = { if (app.listener.hasPermission()) app.listener.start() else ask.launch(Manifest.permission.RECORD_AUDIO) }
+    fun withMic(action: () -> Unit) { if (app.listener.hasPermission()) action() else { afterPermission = action; ask.launch(Manifest.permission.RECORD_AUDIO) } }
+    val listen = { withMic { app.listener.start() } }
+    val dictate = { withMic { app.dictation.start() } }
 
     Box(Modifier.fillMaxSize()) {
         when (val top = stack.lastOrNull()) {
@@ -229,7 +236,7 @@ private fun Root() {
             ), snackbar) {
                 when (tab) {
                     Tab.SEARCH -> SearchScreen(open, onAbout = { open(Overlay.About) })
-                    Tab.LISTEN -> ListenScreen(onListen = listen, onSearch = { song -> app.search.searchSong(song); app.listener.reset(); tab = Tab.SEARCH })
+                    Tab.LISTEN -> ListenScreen(onListen = listen, onDictate = dictate, onSearch = { song -> app.search.searchSong(song); app.listener.reset(); tab = Tab.SEARCH })
                     Tab.LIBRARY -> LibraryScreen(open)
                 }
             }

@@ -34,6 +34,8 @@ data class SearchState(
     val mutopiaQuery: String = "",
     val mutopiaMore: Boolean = false,
     val loadingMore: Boolean = false,
+    /** Lo último buscado a mano, lo más nuevo primero. */
+    val recent: List<String> = emptyList(),
 ) {
     val searched get() = imslp != Loadable.Idle
 }
@@ -44,7 +46,8 @@ data class SearchState(
  */
 class Search(context: Context, private val scope: CoroutineScope) {
     private val prefs = context.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
-    private val _state = MutableStateFlow(SearchState(pianoOnly = prefs.getBoolean("soloPiano", true)))
+    private val _state = MutableStateFlow(SearchState(pianoOnly = prefs.getBoolean("soloPiano", true),
+        recent = prefs.getString("recientes", "").orEmpty().split('\n').filter { it.isNotBlank() }))
     val state: StateFlow<SearchState> = _state.asStateFlow()
     private var jobs = listOf<Job>()
 
@@ -63,14 +66,26 @@ class Search(context: Context, private val scope: CoroutineScope) {
         val q = _state.value.query.trim()
         if (q.isEmpty()) return
         _state.update { it.copy(song = null) }
-        run(Query.candidates(q), listOf(Query.plain(q)))
+        remember(q)
+        run(Query.candidates(q), listOf(Query.plain(q), Query.stems(q)).filter { it.isNotBlank() }.distinct())
+    }
+
+    /** Volver a una búsqueda reciente. */
+    fun searchRecent(q: String) { setQuery(q); search() }
+
+    fun clearRecent() { prefs.edit { remove("recientes") }; _state.update { it.copy(recent = emptyList()) } }
+
+    private fun remember(q: String) {
+        val list = (listOf(q) + _state.value.recent.filterNot { it.equals(q, ignoreCase = true) }).take(MAX_RECENT)
+        prefs.edit { putString("recientes", list.joinToString("\n")) }
+        _state.update { it.copy(recent = list) }
     }
 
     /** Lo que ha reconocido Shazam: se busca con el título y, si se puede, el apellido del artista. */
     fun searchSong(song: Song) {
         _state.update { it.copy(query = song.title, song = song) }
         val imslp = Query.fromSong(song.title, song.artist)
-        run(imslp, imslp.map { Query.plain(it.replace("*", "")) }.distinct())
+        run(imslp, (imslp.map { Query.plain(it.replace("*", "")) } + Query.stems(song.title)).filter { it.isNotBlank() }.distinct())
     }
 
     private fun rerun() = run(lastImslp, lastMutopia)
@@ -110,5 +125,5 @@ class Search(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    companion object { private const val TAG = "Partituras" }
+    companion object { private const val TAG = "Partituras"; const val MAX_RECENT = 8 }
 }

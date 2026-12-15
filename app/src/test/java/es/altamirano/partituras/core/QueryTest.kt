@@ -43,4 +43,12 @@ class QueryTest {
     @Test fun emptyQuery() {
         assertEquals(emptyList<String>(), Query.candidates("  de la  "))
     }
+
+    @Test fun stemsWhenAccentIsMissing() {
+        val c = Query.candidates("satie gymnopedie")
+        assertTrue(c.toString(), "satie* gymno*" in c)
+        assertEquals("satie gymno", Query.stems("satie gymnopedie"))
+        assertEquals("chopin noctu Op.9", Query.stems("chopin nocturne op 9"))
+        assertEquals("", Query.stems("interstellar"))
+    }
 }

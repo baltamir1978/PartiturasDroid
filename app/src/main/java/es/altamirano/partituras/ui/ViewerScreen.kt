@@ -9,6 +9,22 @@ import android.graphics.pdf.PdfRenderer
 import android.media.MediaPlayer
 import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.ViewDay
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.core.content.edit
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -100,9 +116,13 @@ fun ViewerScreen(scoreId: String, onClose: () -> Unit) {
     val player = remember(midi) { midi?.let { MidiPlayer(it) } }
     DisposableEffect(player) { onDispose { player?.release() } }
     var playing by remember { mutableStateOf(false) }
+    // Atril: página a página a pantalla completa (se recuerda la elección).
+    val prefs = remember { context.getSharedPreferences("ajustes", android.content.Context.MODE_PRIVATE) }
+    var paged by remember { mutableStateOf(prefs.getBoolean("atril", false)) }
+    var bars by remember { mutableStateOf(true) }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background, topBar = {
-        TopAppBar(title = {
+        if (!paged || bars) TopAppBar(title = {
             TitleBlock(score.title, score.composer)
         },
             navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
@@ -110,8 +130,13 @@ fun ViewerScreen(scoreId: String, onClose: () -> Unit) {
                 if (player != null) IconButton(onClick = { playing = player.toggle() }) {
                     Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, stringResource(if (playing) R.string.pause_midi else R.string.play_midi))
                 }
-                IconButton(onClick = { zoom = (zoom - 0.5f).coerceAtLeast(1f) }, enabled = zoom > 1f) { Icon(Icons.Filled.ZoomOut, stringResource(R.string.zoom_out)) }
-                IconButton(onClick = { zoom = (zoom + 0.5f).coerceAtMost(3f) }, enabled = zoom < 3f) { Icon(Icons.Filled.ZoomIn, stringResource(R.string.zoom_in)) }
+                if (!paged) {
+                    IconButton(onClick = { zoom = (zoom - 0.5f).coerceAtLeast(1f) }, enabled = zoom > 1f) { Icon(Icons.Filled.ZoomOut, stringResource(R.string.zoom_out)) }
+                    IconButton(onClick = { zoom = (zoom + 0.5f).coerceAtMost(3f) }, enabled = zoom < 3f) { Icon(Icons.Filled.ZoomIn, stringResource(R.string.zoom_in)) }
+                }
+                IconButton(onClick = { paged = !paged; prefs.edit { putBoolean("atril", paged) } }) {
+                    Icon(if (paged) Icons.Filled.ViewDay else Icons.AutoMirrored.Filled.MenuBook, stringResource(if (paged) R.string.mode_scroll else R.string.mode_stand))
+                }
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more)) }
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.open_with)) }, leadingIcon = { Icon(Icons.Filled.PictureAsPdf, null) }, onClick = {
@@ -129,6 +154,7 @@ fun ViewerScreen(scoreId: String, onClose: () -> Unit) {
             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background))
     }) { pad ->
         if (doc == null) { Box(Modifier.padding(pad)) { Empty(Icons.Filled.PictureAsPdf, stringResource(R.string.cant_open), stringResource(R.string.cant_open_hint)) }; return@Scaffold }
+        if (paged) { Box(Modifier.padding(pad)) { Stand(doc, score.lastPage, { library.setLastPage(score.id, it) }) { bars = !bars } }; return@Scaffold }
         val list = rememberLazyListState(initialFirstVisibleItemIndex = score.lastPage.coerceIn(0, doc.count - 1))
         LaunchedEffect(list) { snapshotFlow { list.firstVisibleItemIndex }.collect { library.setLastPage(score.id, it) } }
         BoxWithConstraints(Modifier.padding(pad).fillMaxSize().background(Color(0xFF8A8580))) {
@@ -141,6 +167,51 @@ fun ViewerScreen(scoreId: String, onClose: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/**
+ * Modo atril: una página entera en la pantalla. Tocar el tercio derecho pasa página, el izquierdo
+ * vuelve y el centro esconde la barra; también se desliza. Pellizcar amplía y, ampliada, se mueve
+ * con el dedo; doble toque vuelve al tamaño entero. Pensado para el móvil en el atril.
+ */
+@Composable
+private fun Stand(doc: PdfDoc, start: Int, onPage: (Int) -> Unit, onToggleBars: () -> Unit) {
+    val pager = rememberPagerState(initialPage = start.coerceIn(0, doc.count - 1)) { doc.count }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect(onPage) }
+    Box(Modifier.fillMaxSize().background(Color(0xFF8A8580))) {
+        HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { i ->
+            var scale by remember { mutableFloatStateOf(1f) }
+            var offset by remember { mutableStateOf(Offset.Zero) }
+            // Al cambiar de página, la que se deja vuelve a su tamaño.
+            LaunchedEffect(pager.currentPage) { if (pager.currentPage != i) { scale = 1f; offset = Offset.Zero } }
+            val zoom = rememberTransformableState { z, pan, _ ->
+                scale = (scale * z).coerceIn(1f, 4f)
+                offset = if (scale == 1f) Offset.Zero else offset + pan
+            }
+            BoxWithConstraints(Modifier.fillMaxSize()
+                .pointerInput(i) {
+                    detectTapGestures(onDoubleTap = { scale = 1f; offset = Offset.Zero }, onTap = { p ->
+                        when {
+                            p.x < size.width / 3f -> scope.launch { pager.animateScrollToPage((i - 1).coerceAtLeast(0)) }
+                            p.x > size.width * 2 / 3f -> scope.launch { pager.animateScrollToPage((i + 1).coerceAtMost(doc.count - 1)) }
+                            else -> onToggleBars()
+                        }
+                    })
+                }
+                .transformable(zoom, canPan = { scale > 1f }), contentAlignment = Alignment.Center) {
+                // La página entera cabe a lo ancho o a lo alto, lo que mande; se pinta a 1,5× para que al ampliar no se emborrone tanto.
+                val ratio = doc.ratio(i)
+                val fitW = if (maxWidth / maxHeight < ratio) maxWidth else maxHeight * ratio
+                val px = (with(LocalDensity.current) { fitW.toPx() } * 1.5f).toInt()
+                Box(Modifier.width(fitW).graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y }) {
+                    Page(doc, i, px)
+                }
+            }
+        }
+        Text("${pager.currentPage + 1} / ${doc.count}", Modifier.align(Alignment.BottomCenter).padding(12.dp)
+            .clip(RoundedCornerShape(12.dp)).background(Color(0x99000000)).padding(10.dp, 4.dp), color = Color.White, fontSize = 13.sp)
     }
 }
 

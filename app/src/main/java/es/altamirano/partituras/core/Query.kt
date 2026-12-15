@@ -60,7 +60,9 @@ object Query {
      * 2. sin los `No.N`, que en IMSLP suelen ser el número dentro de la colección
      *    («Nocturne No.2, Op.9 No.2» está en «Nocturnes, Op.9»);
      * 3. sólo los números de catálogo y las dos palabras más largas;
-     * 4. las dos palabras más largas solas.
+     * 4. las dos palabras más largas solas;
+     * 5. y 6. las de 1 y 3 con las palabras largas cortadas a su raíz (`gymno*`): sin tilde,
+     *    «gymnopedie*» no encuentra «Gymnopédies», pero la raíz sí.
      * Y si algo lleva acentos, cada una también sin ellos.
      */
     fun candidates(text: String): List<String> {
@@ -70,9 +72,10 @@ object Query {
         val longest = words.filter { it.length >= 3 && it.any(Char::isLetter) }.sortedByDescending { it.length }.take(2).toSet()
         val noNumbers = all.filterNot { it.isCatalog() && it.clean().startsWith("No.") }
         val catalogAndLongest = all.filter { (it.isCatalog() && !it.clean().startsWith("No.")) || it in longest }
-        val variants = listOf(all, noNumbers, catalogAndLongest, all.filter { it in longest })
+        val variants = (listOf(all, noNumbers, catalogAndLongest, all.filter { it in longest })
             .filter { it.isNotEmpty() }
-            .map { v -> v.joinToString(" ", transform = ::term) }
+            .map { v -> v.joinToString(" ", transform = ::term) }) +
+            listOf(all, catalogAndLongest).filter { v -> v.size >= 2 && v.any(::isLong) }.map { v -> v.joinToString(" ") { if (isLong(it)) stem(it) + "*" else term(it) } }
         return variants.flatMap { q -> listOf(q, fold(q)) }.distinct()
     }
 
@@ -87,6 +90,22 @@ object Query {
         val withArtist = if (surname.length >= 3) candidates("$cleanTitle $surname") else emptyList()
         return (withArtist + candidates(cleanTitle)).distinct()
     }
+
+    private fun isLong(t: String) = !t.isCatalog() && t.length >= STEM_FROM && t.all { it.isLetter() }
+    private fun stem(t: String) = fold(t).take(STEM)
+
+    /**
+     * Las raíces de lo escrito, para Mutopia (que busca por trozos de palabra, todos a la vez):
+     * «satie gymnopedie» → «satie gymno».
+     */
+    fun stems(text: String): String {
+        val t = tokens(text).filter(::useful)
+        // Una palabra sola cortada casa con demasiado («inter» de «interstellar»).
+        return if (t.size < 2) "" else t.joinToString(" ") { if (isLong(it)) stem(it) else fold(it.clean()) }
+    }
+
+    private const val STEM = 5
+    private const val STEM_FROM = 7
 
     /** Para Mutopia, MuseScore y demás: palabras normales, sin acentos ni comodines. */
     fun plain(text: String): String = fold(text).replace(Regex("\\s+"), " ").trim()

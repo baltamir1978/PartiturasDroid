@@ -84,4 +84,22 @@
     <string name="privacy">Privacy</string>
     <string name="privacy_text">No accounts, no analytics. Searches go to IMSLP and Mutopia; to recognize music, a fingerprint of the sound is sent to Shazam, never the audio.</string>
     <string name="version">Version</string>
+    <string name="mode_recognize">Recognize work</string>
+    <string name="mode_notes">Write notes</string>
+    <string name="dictation_hint">Play or sing a melody, note by note, and it will be written on the staff.</string>
+    <string name="dictation_running">Listening… Play the melody.</string>
+    <string name="dictation_start">Start</string>
+    <string name="dictation_continue">Continue</string>
+    <string name="slower">Slower</string>
+    <string name="faster">Faster</string>
+    <string name="tempo_bpm">♩ = %1$d</string>
+    <string name="dictation_title">Melody</string>
+    <string name="clear_notes">Clear</string>
+    <string name="dictation_note">It detects one note at a time, like a tuner: it works for melodies, not chords. The tempo only changes how durations are written. It\'s a draft: share it as ABC or MIDI to fix it in another app.</string>
+    <string name="cents">%1$d cents</string>
+    <string name="staff_desc">Staff with %1$d notes written</string>
+    <string name="mode_stand">Music stand mode</string>
+    <string name="mode_scroll">Continuous scroll</string>
+    <string name="recent">Recent</string>
+    <string name="clear_recent">Clear recent</string>
 </resources>
