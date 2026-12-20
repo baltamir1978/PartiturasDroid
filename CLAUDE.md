@@ -9,7 +9,13 @@ secretos, entrega) está en el `CLAUDE.md` de la carpeta de proyectos; aquí va 
 
 No hay app de iOS de la que partir: esta es la especificación.
 
-## Estado (15-dic-2026)
+## Estado (20-dic-2026)
+
+**0.3 (20-dic-2026; sin probar en el móvil): arreglos de la revisión general del código.**
+- La biblioteca se escribe en disco fuera del hilo de la pantalla (pasar de página escribía en él).
+- Los `.part` de descargas cortadas se borran (al fallar y al arrancar).
+- **Micrófono** (reconocer la obra): un error de lectura ya no deja el bucle a tope de CPU.
+- **Vista web de IMSLP**: un enlace que se toca y lleva fuera de IMSLP (publicidad) se abre en el navegador, no dentro con las cookies de la descarga. Las redirecciones a los espejos siguen igual.
 
 **0.2 (15-dic-2026): escribir notas, modo atril, recientes y 6 idiomas.** Bruno pidió «sigue
 avanzando todo lo que puedas».

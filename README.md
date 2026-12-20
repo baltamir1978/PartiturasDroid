@@ -4,7 +4,7 @@
 
 <p align="center"><b>Busca partituras libres de música clásica, reconoce la obra que suena y guárdalas para leerlas sin conexión</b></p>
 
-<p align="center"><img alt="versión: 0.2" src="https://img.shields.io/badge/versi%C3%B3n-0.2-7A2E3B"> <img alt="Android: 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
+<p align="center"><img alt="versión: 0.3" src="https://img.shields.io/badge/versi%C3%B3n-0.3-7A2E3B"> <img alt="Android: 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white"> <img alt="GrapheneOS: sin Google" src="https://img.shields.io/badge/GrapheneOS-sin%20Google-1A73E8"> <img alt="Kotlin: Compose" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white"></p>
 
 App de Android, pensada sobre todo para **piano**, que busca a la vez en las dos grandes
 bibliotecas de partituras libres y deja leerlas en el móvil. Es la hermana de

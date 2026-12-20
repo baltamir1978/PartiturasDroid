@@ -34,7 +34,12 @@ object Downloads {
                 val type = r.header("Content-Type").orEmpty().lowercase()
                 if (type.startsWith("text/html")) return@withContext DownloadResult.NeedsBrowser
                 val tmp = File(dest.parentFile, dest.name + ".part")
-                r.body.byteStream().use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                // Si la red se corta a media descarga, el trozo no se queda ocupando sitio.
+                try {
+                    r.body.byteStream().use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                } catch (e: IOException) {
+                    tmp.delete(); throw e
+                }
                 // Un PDF empieza por «%PDF»; si no, algo ha ido mal (una página sin el tipo bien puesto).
                 if (dest.extension.equals("pdf", true) && !startsWithPdf(tmp)) {
                     tmp.delete(); return@withContext DownloadResult.NeedsBrowser

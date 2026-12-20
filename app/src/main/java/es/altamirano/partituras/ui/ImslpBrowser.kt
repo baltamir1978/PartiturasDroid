@@ -75,7 +75,20 @@ fun ImslpBrowser(request: DownloadRequest, onClose: () -> Unit) {
                         }
                     }
                     webViewClient = object : WebViewClient() {
-                        override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest) = false
+                        // Esta vista sólo está para pasar la comprobación de IMSLP y sus espejos.
+                        // Un enlace que se toca y lleva a otro sitio (publicidad) se abre en el
+                        // navegador, no aquí dentro con JavaScript y las cookies de la descarga.
+                        // Las redirecciones a los espejos no vienen de un toque y siguen su curso.
+                        override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
+                            val host = req.url.host.orEmpty().lowercase()
+                            val ours = "imslp" in host || "petrucci" in host
+                            if (ours || !req.isForMainFrame || !req.hasGesture()) return false
+                            runCatching {
+                                view.context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, req.url)
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                            }
+                            return true
+                        }
                         override fun onPageFinished(view: WebView, url: String) {
                             loading = false
                             // Pasada la comprobación, IMSLP dice «vuelve atrás y prueba otra vez»: se hace solo, una vez.

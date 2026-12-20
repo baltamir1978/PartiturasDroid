@@ -69,7 +69,14 @@ class Listener(private val context: Context, private val scope: CoroutineScope) 
             val block = ShortArray(RATE / 10)
             rec.startRecording()
             try {
-                while (isActive) { val n = rec.read(block, 0, block.size); if (n > 0) ring.write(block, n) }
+                // Un error del micrófono vuelve al instante: sin la espera, el bucle giraba a tope
+                // de CPU; si no se arregla en unos segundos, se deja de leer.
+                var errors = 0
+                while (isActive) {
+                    val n = rec.read(block, 0, block.size)
+                    if (n > 0) { errors = 0; ring.write(block, n) }
+                    else if (n < 0) { if (++errors > 25) break; kotlinx.coroutines.delay(200) }
+                }
             } finally { rec.stop(); rec.release() }
         }
         try {

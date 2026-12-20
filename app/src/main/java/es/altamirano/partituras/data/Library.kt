@@ -63,9 +63,25 @@ class Library(context: Context) {
         set(_scores.value.filterNot { it.id == id })
     }
 
+    /** Un solo hilo: las escrituras salen en el orden en que se piden y fuera del hilo de la pantalla. */
+    private val writer = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    init {
+        // Lo que dejó a medias una descarga cortada (la app cerrada por el sistema, sin batería).
+        writer.execute { dir.listFiles { f -> f.name.endsWith(".part") }?.forEach { it.delete() } }
+    }
+
+    /**
+     * La lista cambia al momento; el fichero se escribe aparte. Pasar de página llama aquí
+     * (`setLastPage`) y escribir en el hilo de la pantalla podía dar un tirón en cada página.
+     */
     private fun set(list: List<Score>) {
         _scores.value = list
-        val tmp = File(file.parentFile, file.name + ".tmp")
-        tmp.writeText(json.encodeToString(serializer, list)); tmp.renameTo(file)
+        writer.execute {
+            runCatching {
+                val tmp = File(file.parentFile, file.name + ".tmp")
+                tmp.writeText(json.encodeToString(serializer, list)); tmp.renameTo(file)
+            }
+        }
     }
 }
